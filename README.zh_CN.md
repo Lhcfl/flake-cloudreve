@@ -232,8 +232,9 @@ expected `got: sha256-...` 写入 job summary。把它填回对应字段再 push
 - `cloudreve-bin`：更新 `version`，并根据 release 的 `checksums.txt` 更新所有平台
   的 hash。
 - `cloudreve`：更新 `version`、`rev`、`lastCommit`、固定的 `frontendRev` 以及源码
+  hash，用构建实际消费的那份改写过的 lockfile 预取 Yarn 的 `offlineCache`
   hash，然后用 [nix-update](https://github.com/Mic92/nix-update) 刷新 Go 的
-  `vendorHash` 和 Yarn 的 `offlineCache` hash。
+  `vendorHash`。
 
 在 dev shell 中运行：
 

@@ -7,7 +7,8 @@
 #
 # Without VERSION the latest GitHub release is used. The third argument
 # defaults to "all". Requires: nix-update, curl, jq, awk, sed,
-# nix-prefetch-url and nix-hash (all provided by `nix develop`).
+# prefetch-yarn-deps, nix-prefetch-url and nix-hash (all provided by
+# `nix develop`).
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")/.."
@@ -105,7 +106,18 @@ if [[ "$target" == "all" || "$target" == "src" ]]; then
   patch_hash 'repo = "Cloudreve";' "$cloudreve_sri"
   patch_hash 'repo = "frontend";' "$frontend_sri"
 
-  # nix-update fills in buildGoModule's vendorHash and fetchYarnDeps' hash.
+  # The Yarn offline cache lives in a `let` binding, so nix-update cannot see
+  # it. Prefetch it from the exact lockfile the build consumes (the one
+  # `patchedYarnLock` produces); without this the assets derivation fails on a
+  # stale hash and nix-update cannot compute vendorHash, because goModules
+  # depends on the assets.
+  yarn_lock="$(nix build --no-link --print-out-paths --impure --expr \
+    'let f = builtins.getFlake (toString ./.); in f.packages.${builtins.currentSystem}.cloudreve.passthru.patchedYarnLock')"
+  offline_cache_sri="$(nix-hash --to-sri --type sha256 "$(prefetch-yarn-deps "$yarn_lock")")"
+  patch_hash 'yarnLock = patchedYarnLock;' "$offline_cache_sri"
+  echo "  yarn offline cache -> $offline_cache_sri"
+
+  # nix-update fills in buildGoModule's vendorHash.
   nix-update cloudreve --flake --version=skip --system x86_64-linux
 fi
 

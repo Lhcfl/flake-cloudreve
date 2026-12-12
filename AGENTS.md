@@ -120,14 +120,21 @@ be computed without first fetching or building:
   with `nix-prefetch-url --unpack` (convert with
   `nix-hash --to-sri --type sha256 <base32>`).
 - `fetchYarnDeps` hash (`offlineCache`) — only known after downloading the npm
-  tarballs once.
+  tarballs once; `prefetch-yarn-deps <yarn.lock>` computes it (convert the
+  base32 output with `nix-hash --to-sri --type sha256 <base32>`).
 - `vendorHash` — only known after `go mod vendor` runs once.
 
 Until these are filled in, the package uses `lib.fakeHash` and the build fails
-with a hash mismatch. `scripts/update.sh` (and the Update workflow) uses
-[nix-update](https://github.com/Mic92/nix-update) to compute `vendorHash` and
-the Yarn `offlineCache` hash, so it can fill them automatically. The CI job
-summary can also be used to read them from a failing build.
+with a hash mismatch. `scripts/update.sh` (and the Update workflow) fills in the
+Yarn `offlineCache` hash itself with `prefetch-yarn-deps` and uses
+[nix-update](https://github.com/Mic92/nix-update) to compute `vendorHash`, so it
+can update them automatically. The CI job summary can also be used to read them
+from a failing build.
+
+The offline cache has to be updated **before** `nix-update` runs: `goModules`
+depends on the `assets` derivation (it is passed in `preBuild`), so a stale
+`offlineCache` hash makes the `vendorHash` prefetch fail with a yarn error
+instead of a hash mismatch.
 
 The intended manual workflow is:
 
@@ -136,12 +143,15 @@ The intended manual workflow is:
    `nix develop -c scripts/update.sh`).
 3. Fill them into `packages/cloudreve.nix` and push again.
 
-`fetchYarnDeps` uses a lockfile with `registry.npmjs.org` URLs rewritten to
+`fetchYarnDeps` uses a lockfile with `registry.npmjs.org` and Microsoft Azure
+DevOps npm mirror URLs (`.../_packaging/.../npm/registry/`) rewritten to
 `registry.yarnpkg.com` (see `patchedYarnLock`), because the Nix build sandbox
-cannot reliably reach `registry.npmjs.org`. Keep that rewrite when touching the
-frontend dependency handling, and keep the lockfile used for the offline cache
-identical to the one used during the build (the assets derivation copies it in
-`postPatch`, and `yarnConfigHook` diffs them).
+cannot reliably reach the originals. Keep that rewrite when touching the
+frontend dependency handling (it only lives in `patchedYarnLock`, and
+`scripts/update.sh` prefetches the offline cache from that exact file), and keep
+the lockfile used for the offline cache identical to the one used during the
+build (the assets derivation copies it in `postPatch`, and `yarnConfigHook`
+diffs them).
 
 ## Formatting
 
@@ -229,8 +239,9 @@ name used by CI.
   release's `checksums.txt` (nix-update can only prefetch the hash of the
   system it runs on, hence the checksums approach).
 - `cloudreve`: `version`, `rev`, `lastCommit`, the pinned `frontendRev` and the
-  source hashes, followed by `nix-update cloudreve --flake --version=skip` to
-  refresh `vendorHash` and `offlineCache`.
+  source hashes; then the Yarn `offlineCache` hash via `prefetch-yarn-deps` on
+  `patchedYarnLock`, followed by `nix-update cloudreve --flake --version=skip`
+  to refresh `vendorHash`.
 
 `.github/workflows/update.yml` runs the script daily and on manual dispatch and
 opens/updates a pull request. `nix-update` and the other tools are provided by

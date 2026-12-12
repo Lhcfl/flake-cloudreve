@@ -36,11 +36,15 @@ let
     hash = "sha256-/NXfefR3cKS5+02iuocJA0ncTISqYOskfkN8VFYgyag=";
   };
 
-  # Some upstream lockfile entries point at registry.npmjs.org, which is not
-  # reliably reachable from the build sandbox. Yarn's registry mirrors npm, so
-  # rewrite those URLs; the lockfile integrity hashes still verify the content.
+  # Upstream's lockfile mixes registry.npmjs.org, registry.yarnpkg.com and a
+  # Microsoft Azure DevOps npm mirror (`.../_packaging/.../npm/registry/`), none
+  # of which are reliably reachable from the build sandbox. Yarn's registry
+  # mirrors npm, so rewrite all of them; the lockfile integrity hashes still
+  # verify the content. `scripts/update.sh` prefetches the offline cache from
+  # exactly this file, so keep the rewrite here and nowhere else.
   patchedYarnLock = runCommandLocal "cloudreve-frontend-yarn.lock" { } ''
-    sed 's#https://registry.npmjs.org/#https://registry.yarnpkg.com/#g' \
+    sed -e 's#https://registry.npmjs.org/#https://registry.yarnpkg.com/#g' \
+      -e 's#https://[^"/]*\.pkgs\.visualstudio\.com/[^"/]*/_packaging/[^"/]*/npm/registry/#https://registry.yarnpkg.com/#g' \
       ${frontendSrc}/yarn.lock > $out
   '';
 
@@ -125,6 +129,9 @@ buildGoModule {
   preBuild = ''
     install -Dm644 ${assets}/assets.zip application/statics/assets.zip
   '';
+
+  # `scripts/update.sh` prefetches the Yarn offline cache hash from this file.
+  passthru = { inherit patchedYarnLock; };
 
   # `go install` names the binary after the import path ("Cloudreve").
   postInstall = ''

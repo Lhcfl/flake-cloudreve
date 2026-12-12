@@ -51,6 +51,7 @@
                 nix-update
                 nixd
                 nixfmt-tree
+                prefetch-yarn-deps
               ];
             };
           };

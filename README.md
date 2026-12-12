@@ -245,9 +245,10 @@ release:
 - `cloudreve-bin`: bumps `version` and all per-platform hashes from the
   release's `checksums.txt`.
 - `cloudreve`: bumps `version`, `rev`, `lastCommit`, the pinned `frontendRev` and
-  the source hashes, then uses
+  the source hashes, prefetches the Yarn `offlineCache` hash from the same
+  patched lockfile the build uses, then uses
   [nix-update](https://github.com/Mic92/nix-update) to refresh the Go
-  `vendorHash` and the Yarn `offlineCache` hash.
+  `vendorHash`.
 
 Run it from the dev shell:
 
