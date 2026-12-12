@@ -3,7 +3,7 @@
   stdenvNoCC,
   fetchurl,
   # Version of Cloudreve to package. Bump this together with the hashes below.
-  version ? "4.19.1",
+  version ? "4.20.0",
 }:
 
 let
@@ -14,19 +14,19 @@ let
   sources = {
     x86_64-linux = {
       asset = "linux_amd64";
-      hash = "sha256-KHofWa2xJJrxXNVQsZHS+nETK/0SX+rYV48gFSxLmd4=";
+      hash = "sha256-FiSU70oPOI0uiGhKl8wpENSq7uVAruEsQdqhC2j23WQ=";
     };
     aarch64-linux = {
       asset = "linux_arm64";
-      hash = "sha256-9V134OXri8aZqaa7Ehaw7jr6O/6NfJ1AXKmEUzmuew4=";
+      hash = "sha256-+sPGH+ffurt9tPLlAprND3QRNRG0j6oMDY9vBTj/m4Y=";
     };
     x86_64-darwin = {
       asset = "darwin_amd64";
-      hash = "sha256-9N1pcxylLjk5mlTa2lqOyKa8uTmucKcEQfEYgqbicKA=";
+      hash = "sha256-ZYQbkB88stPgmVkBTH7tqO7ttRMG/Q2p8S2WtmU1Zps=";
     };
     aarch64-darwin = {
       asset = "darwin_arm64";
-      hash = "sha256-pnV32mmnf9ESRvxmNgS27avzOSFJ23ZCQ7/PSW9YFiA=";
+      hash = "sha256-PrziECDpM9ak7RwrYwv/9Y5saGDekxLPYZ5K+P28IrI=";
     };
   };
 

@@ -11,14 +11,14 @@
   zip,
   runCommandLocal,
   # Version of Cloudreve to build. Keep in sync with the frontend revision below.
-  version ? "4.19.1",
+  version ? "4.20.0",
   # Git tag/commit of cloudreve/Cloudreve to build.
   rev ? version,
   # Short commit of cloudreve/Cloudreve, injected into the binary.
   # NOT named `commit`: `callPackage` would silently override it with pkgs.commit.
-  lastCommit ? "a8becb9",
+  lastCommit ? "4ed77c1",
   # Submodule revision of cloudreve/frontend pinned by the Cloudreve tag above.
-  frontendRev ? "19da0fe1ecd40971fafa813983d769fdce41573c",
+  frontendRev ? "092c1f54dfbead46213fc7d389283d8528779fc9",
 }:
 
 let
@@ -26,14 +26,14 @@ let
     owner = "cloudreve";
     repo = "Cloudreve";
     rev = rev;
-    hash = "sha256-55itxJOIZvhbVw2hFMokLdt1Xja9hoZMpABOd7Shavs=";
+    hash = "sha256-QI1Fq4NyxeOUizHy0lE2Gh4PbF6Tb+hGLC2AqGpy47s=";
   };
 
   frontendSrc = fetchFromGitHub {
     owner = "cloudreve";
     repo = "frontend";
     rev = frontendRev;
-    hash = "sha256-/NXfefR3cKS5+02iuocJA0ncTISqYOskfkN8VFYgyag=";
+    hash = "sha256-/WAKSaQ+yr4xXWRG6uMPRFwvECarkz6GeEJtcBmYt50=";
   };
 
   # Upstream's lockfile mixes registry.npmjs.org, registry.yarnpkg.com and a
@@ -65,7 +65,7 @@ let
 
     offlineCache = fetchYarnDeps {
       yarnLock = patchedYarnLock;
-      hash = "sha256-6mRSovoYTngrlkyCO2sjqukjQ8v7DhGWJjlxN59l8VU=";
+      hash = "sha256-Pug33rl6g7Yr/GTtAjNfE4P7b6kCQjcJ+kDdDHYyET0=";
     };
 
     # The release script runs `yarn version --new-version <version>`, which needs
@@ -115,7 +115,7 @@ buildGoModule {
   # Cloudreve uses the pure-Go modernc.org/sqlite driver, so CGO is not needed.
   env.CGO_ENABLED = 0;
 
-  vendorHash = "sha256-iaLsmB96kAb47Vn2ocZUXiaxLwm/PYCUzi8pDcFmlPM=";
+  vendorHash = "sha256-9duGORuGbs+QmpvjWSPEuIPDoKAEhuEOJ0qqrcrjH80=";
 
   subPackages = [ "." ];
 
